@@ -656,11 +656,12 @@
                 <div class="bg-gradient-to-r from-stadium-900 via-stadium-800 to-pitch-700/20 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-black uppercase">Takvim & Fikstür Kontrolü</span>
                                 <span id="calendar-current-date-badge" class="text-xs font-black text-emerald-400">09 Ağustos 2026</span>
+                                <span id="next-opponent-pill" class="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-black">Sıradaki Maç: Yükleniyor...</span>
                             </div>
-                            <h3 id="matchday-headline" class="text-xl sm:text-2xl font-black text-white mt-1">1. Hafta Karşılaşmaları Hazır</h3>
+                            <h3 id="matchday-headline" class="text-xl sm:text-2xl font-black text-white mt-1.5">1. Hafta Karşılaşmaları Hazır</h3>
                             <p id="matchday-subtext" class="text-xs text-slate-300 mt-1">İster kendi maçını <strong>2D Canlı 90 Dakika</strong> oyna, ister takvimden hedef tarih seçerek aradaki maçları otomatik simüle et.</p>
                         </div>
 
@@ -691,6 +692,18 @@
                                 Tarihe İlerle
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Sezon Takvimi & Karşılaşacağımız Takımlar Şeridi -->
+                    <div class="bg-stadium-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                                Sezon Takvimi & Karşılaşacağımız Rakipler (34 Hafta)
+                            </span>
+                            <span class="text-[11px] text-slate-400">E = İç Saha • D = Deplasman</span>
+                        </div>
+                        <div id="team-season-calendar-strip" class="flex items-center gap-2 overflow-x-auto pb-1.5"></div>
                     </div>
                 </div>
 
@@ -779,12 +792,50 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Canlı Diğer Maçlar (Simulcast) -->
+                    <div class="bg-stadium-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Diğer Maçlarda Canlı Skorlar (Simulcast)
+                            </span>
+                            <span class="text-[11px] text-slate-400">Haftanın diğer maçları eşzamanlı oynanıyor</span>
+                        </div>
+                        <div id="l2d-other-matches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+                    </div>
                 </div>
 
                 <div id="matchday-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </section>
 
         </main>
+    </div>
+
+    <!-- ==================== RAKİP TAKIM KADRO İNCELEME MODALI (TAKTİKLER GİZLİ) ==================== -->
+    <div id="club-roster-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-stadium-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span id="crm-badge" class="w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm shadow">FB</span>
+                    <div>
+                        <h3 id="crm-club-name" class="text-lg font-black text-white">Rakip Kulüp</h3>
+                        <p id="crm-club-meta" class="text-xs text-slate-400">Kadro Oyuncu Listesi</p>
+                    </div>
+                </div>
+                <button onclick="closeClubRosterModal()" class="p-2 rounded-xl bg-stadium-800 hover:bg-slate-700 text-slate-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Taktiklerin Gizli Olduğunu Belirten Bilgi Bandı -->
+            <div class="px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-200">
+                <i data-lucide="lock" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Rakip kulübün <strong>DDT taktikleri, dizilişi ve oyun planı gizlidir</strong>. Yalnızca güncel oyuncu kadrosunu ve piyasa değerlerini inceleyebilirsin.</span>
+            </div>
+
+            <div id="crm-players-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+        </div>
     </div>
 
     <!-- ==================== OYUNCU DETAY, MEVKİ SEÇİCİ & ALTERNATİF DEĞİŞTİRME MODALI ==================== -->
@@ -854,7 +905,8 @@
     </div>
 
     <script>
-        // ==================== 18/18 TRENDYOL SÜPER LİG GERÇEK KADRO VERİTABANI ====================
+        // ==================== 18/18 TRENDYOL SÜPER LİG GÜNCEL KADRO VERİTABANI (2026-27) ====================
+        const DB_SCHEMA_VERSION = '2026_27_v2';
         const SUPER_LIG_2026_DB = [
             {
                 id: 'galatasaray', name: 'Galatasaray', short: 'GS', c1: '#a90432', c2: '#fdb912', budget: 48.0, capacity: 52600,
@@ -896,7 +948,7 @@
                     ['Wilfred Ndidi', 'MDO', 81, 29, 'Nijerya', 12.0], ['Kristjan Asllani', 'ÖL', 80, 24, 'Arnavutluk', 13.0], ['Salih Uçan', 'MO', 76, 32, 'Türkiye', 2.5],
                     ['Orkun Kökçü', 'MO', 84, 25, 'Türkiye', 25.0], ['Fabio Miretti', 'MO', 81, 22, 'İtalya', 15.0],
                     ['Leandro Trossard', 'SLK', 83, 31, 'Belçika', 18.0], ['Junior Olaitan', 'SLK', 80, 24, 'Benin', 9.0], ['Jota Silva', 'SLK', 79, 26, 'Portekiz', 8.5],
-                    ['Dušan Vlahović', 'SNT', 85, 26, 'Sırbistan', 32.0], ['Ernest Poku', 'SNT', 81, 22, 'Hollanda', 12.0], ['Cengiz Ünder', 'SĞK', 79, 29, 'Türkiye', 7.0], ['Mustafa Hekimoğlu', 'SNT', 75, 19, 'Türkiye', 5.0]
+                    ['Dušan Vlahović', 'SNT', 85, 26, 'Sırbistan', 32.0], ['Ernest Poku', 'SNT', 81, 22, 'Hollanda', 12.0], ['Mustafa Hekimoğlu', 'SNT', 75, 19, 'Türkiye', 5.0]
                 ]
             },
             {
@@ -911,7 +963,7 @@
                     ['Ernest Muçi', 'MOO', 80, 25, 'Arnavutluk', 11.0], ['Muhammed Cham', 'MOO', 79, 25, 'Avusturya', 8.5],
                     ['Anthony Nwakaeme', 'SLK', 77, 37, 'Nijerya', 1.5], ['Felipe Augusto', 'SLK', 78, 22, 'Brezilya', 7.0],
                     ['Oleksandr Zubkov', 'SĞK', 80, 29, 'Ukrayna', 9.5], ['Edin Višća', 'SĞK', 78, 36, 'Bosna-Hersek', 2.2],
-                    ['Paul Onuachu', 'SNT', 82, 32, 'Nijerya', 11.0], ['Umut Nayir', 'SNT', 76, 33, 'Türkiye', 2.0]
+                    ['Paul Onuachu', 'SNT', 82, 32, 'Nijerya', 11.0]
                 ]
             },
             {
@@ -919,13 +971,13 @@
                 roster: [
                     ['Muhammed Şengezer', 'KL', 78, 29, 'Türkiye', 4.0], ['Doğan Alemdar', 'KL', 76, 23, 'Türkiye', 3.2], ['Volkan Babacan', 'KL', 73, 37, 'Türkiye', 0.5],
                     ['Jérôme Opoku', 'STP', 79, 27, 'Gana', 6.5], ['Léo Duarte', 'STP', 78, 29, 'Brezilya', 5.0], ['Ousseynou Ba', 'STP', 77, 30, 'Senegal', 4.0], ['Hamza Güreler', 'STP', 74, 20, 'Türkiye', 2.5],
-                    ['Christopher Operi', 'SLB', 78, 29, 'Fildişi Sahili', 5.5], ['Kazımcan Karataş', 'SLB', 74, 23, 'Türkiye', 2.0],
+                    ['Christopher Operi', 'SLB', 78, 29, 'Fildişi Sahili', 5.5], ['Onur Bulut', 'SĞB', 75, 32, 'Türkiye', 1.8],
                     ['Festy Ebosele', 'SĞB', 78, 23, 'İrlanda', 6.0], ['Ömer Ali Şahiner', 'SĞB', 74, 34, 'Türkiye', 1.2],
                     ['Berat Özdemir', 'MDO', 78, 28, 'Türkiye', 5.5], ['Onur Ergün', 'ÖL', 74, 33, 'Türkiye', 1.2],
                     ['Olivier Kemen', 'MO', 78, 29, 'Kamerun', 5.0], ['Umut Güneş', 'MO', 76, 26, 'Türkiye', 3.5], ['Berkay Özcan', 'MO', 77, 28, 'Türkiye', 4.2],
                     ['Amine Harit', 'MOO', 80, 29, 'Fas', 8.5], ['Miguel Crespo', 'MOO', 77, 29, 'Portekiz', 4.5],
                     ['Abbosbek Fayzullaev', 'SLK', 80, 22, 'Özbekistan', 9.0], ['Ivan Brnić', 'SLK', 76, 24, 'Hırvatistan', 3.2],
-                    ['Yusuf Sarı', 'SĞK', 79, 27, 'Türkiye', 6.5], ['Deniz Türüç', 'SĞK', 76, 33, 'Türkiye', 2.2],
+                    ['Yusuf Sarı', 'SĞK', 79, 27, 'Türkiye', 6.5], ['Philippe Keny', 'SĞK', 75, 27, 'Senegal', 2.4],
                     ['Eldor Shomurodov', 'SNT', 80, 31, 'Özbekistan', 7.5], ['Davie Selke', 'SNT', 78, 31, 'Almanya', 4.5], ['Bertuğ Yıldırım', 'SNT', 77, 23, 'Türkiye', 5.5]
                 ]
             },
@@ -972,7 +1024,7 @@
                     ['Bahadır Güngördü', 'KL', 75, 30, 'Türkiye', 1.8], ['Deniz Ertaş', 'KL', 74, 21, 'Türkiye', 2.2],
                     ['Adil Demirbağ', 'STP', 76, 28, 'Türkiye', 3.0], ['Uğurcan Yazğılı', 'STP', 75, 27, 'Türkiye', 2.2], ['Riechedly Bazoer', 'STP', 77, 29, 'Hollanda', 3.8],
                     ['Guilherme', 'SLB', 77, 36, 'Brezilya', 1.5], ['Arif Boşluk', 'SLB', 74, 23, 'Türkiye', 2.0], ['Yhoan Andzouana', 'SĞB', 76, 29, 'Kongo', 2.8],
-                    ['Marko Jevtović', 'MDO', 76, 32, 'Sırbistan', 2.0], ['Melih İbrahimoğlu', 'MO', 75, 25, 'Türkiye', 2.2], ['Berkan Kutlu', 'MO', 76, 28, 'Türkiye', 3.0],
+                    ['Marko Jevtović', 'MDO', 76, 32, 'Sırbistan', 2.0], ['Melih İbrahimoğlu', 'MO', 75, 25, 'Türkiye', 2.2], ['Louka Prip', 'SĞK', 75, 29, 'Danimarka', 2.0],
                     ['Enis Bardhi', 'MOO', 78, 31, 'Kuzey Makedonya', 4.5], ['Pedrinho', 'MOO', 76, 29, 'Brezilya', 2.8],
                     ['Deniz Türüç', 'SĞK', 76, 33, 'Türkiye', 2.2], ['Kazeem Olaigbe', 'SLK', 76, 23, 'Belçika', 3.5], ['Alassane Ndao', 'SĞK', 76, 29, 'Senegal', 2.8],
                     ['Jackson Muleka', 'SNT', 77, 26, 'Kongo DC', 4.2], ['Blaz Kramer', 'SNT', 77, 30, 'Slovenya', 3.5], ['Umut Nayir', 'SNT', 75, 33, 'Türkiye', 1.8]
@@ -1070,7 +1122,7 @@
             {
                 id: 'eyupspor', name: 'Eyüpspor', short: 'EYÜ', c1: '#6b21a8', c2: '#eab308', budget: 12.5, capacity: 13797,
                 roster: [
-                    ['Horațiu Moldovan', 'KL', 77, 28, 'Romanya', 3.2], ['Emre Bilgin', 'KL', 73, 22, 'Türkiye', 1.0], ['Umut Keseci', 'KL', 71, 22, 'Türkiye', 0.5],
+                    ['Horațiu Moldovan', 'KL', 77, 28, 'Romanya', 3.2], ['Cengiz Alp Köseer', 'KL', 72, 21, 'Türkiye', 0.8], ['Umut Keseci', 'KL', 71, 22, 'Türkiye', 0.5],
                     ['Jawad El Yamiq', 'STP', 76, 34, 'Fas', 1.8], ['Zak Jules', 'STP', 75, 29, 'İskoçya', 1.6], ['Anıl Yaşar', 'STP', 74, 24, 'Türkiye', 1.4], ['Yiğit Demir', 'STP', 73, 23, 'Türkiye', 0.9],
                     ['Simone Giordano', 'SLB', 76, 24, 'İtalya', 2.8], ['Talha Ülvan', 'SĞB', 75, 25, 'Türkiye', 2.2],
                     ['Chandrel Massanga', 'MDO', 75, 27, 'Kongo', 2.0], ['Taşkın İlter', 'ÖL', 73, 32, 'Türkiye', 0.8],
@@ -1453,6 +1505,7 @@
 
             const clubIds = Object.keys(clubs);
             gameState = {
+                schemaVersion: DB_SCHEMA_VERSION,
                 roomCode,
                 maxPlayers,
                 season: '2026-27',
@@ -1469,7 +1522,7 @@
 
             saveRoomToLocal();
             enterGameScreen();
-            showToast(`<strong>${roomCode}</strong> odası kuruldu! (${maxPlayers} menajer kapasiteli)`, 'success');
+            showToast(`<strong>${roomCode}</strong> odası güncel kadrolarla kuruldu!`, 'success');
         }
 
         function joinExistingRoom() {
@@ -1479,7 +1532,17 @@
 
             const saved = localStorage.getItem(`ddt_room_${code}`);
             if (saved) {
-                gameState = JSON.parse(saved);
+                const parsed = JSON.parse(saved);
+                if (parsed.schemaVersion !== DB_SCHEMA_VERSION) {
+                    localStorage.removeItem(`ddt_room_${code}`);
+                    selectedLobbyClubId = clubId;
+                    document.getElementById('host-name-input').value = joinName;
+                    document.getElementById('room-code-input').value = code;
+                    createAndStartRoom();
+                    showToast('Eski kadro önbelleği temizlendi ve güncel 2026-27 kadroları yüklendi!', 'info');
+                    return;
+                }
+                gameState = parsed;
                 const existingIdx = gameState.managers.findIndex(m => m.name.toLowerCase() === joinName.toLowerCase());
                 if (existingIdx >= 0) {
                     gameState.activeManagerIdx = existingIdx;
@@ -2371,11 +2434,11 @@
                 const uefa = uefaLabels[idx] || { text: '—', cls: 'text-slate-500' };
                 const isUser = gameState.managers.some(m => m.clubId === c.id);
                 return `
-                    <tr class="${isUser ? 'bg-pitch-500/10' : 'hover:bg-stadium-950/60'}">
+                    <tr onclick="openClubRosterModal('${c.id}')" title="Kulüp kadrosunu incele" class="cursor-pointer transition ${isUser ? 'bg-pitch-500/10 hover:bg-pitch-500/20' : 'hover:bg-stadium-950/80'}">
                         <td class="py-2.5 px-3 font-black ${idx < 5 ? uefa.cls : 'text-slate-400'}">${idx + 1}</td>
                         <td class="py-2.5 px-3 flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black" style="background:${c.c1}; color:${c.c2}">${c.short}</span>
-                            <span class="font-extrabold text-white">${c.name}</span>
+                            <span class="font-extrabold text-white underline decoration-slate-700 underline-offset-2">${c.name}</span>
                         </td>
                         <td class="py-2.5 px-3 text-[11px] font-bold ${uefa.cls}">${uefa.text}</td>
                         <td class="py-2.5 px-2 text-center">${c.stats.p}</td>
@@ -2389,6 +2452,42 @@
                     </tr>
                 `;
             }).join('');
+        }
+
+        function openClubRosterModal(clubId) {
+            const club = gameState.clubs[clubId];
+            if (!club) return;
+            const badge = document.getElementById('crm-badge');
+            badge.textContent = club.short;
+            badge.style.background = club.c1;
+            badge.style.color = club.c2;
+
+            document.getElementById('crm-club-name').textContent = `${club.name} Kadrosu`;
+            const avgOvr = Math.round(club.players.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 11).reduce((s, p) => s + p.ovr, 0) / 11);
+            document.getElementById('crm-club-meta').textContent = `${club.players.length} Futbolcu • Ortalama Güç: ${avgOvr} OVR • Taktikler Gizli`;
+
+            document.getElementById('crm-players-list').innerHTML = club.players
+                .slice()
+                .sort((a, b) => b.ovr - a.ovr)
+                .map(p => `
+                    <div class="p-2.5 rounded-2xl bg-stadium-950 border border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-xl bg-stadium-900 border border-slate-700 flex items-center justify-center font-black text-xs text-white shrink-0">${p.ovr}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-white truncate">${p.name}</div>
+                                <div class="text-[11px] text-slate-400">${p.pos} • ${p.age} Yaş • ${p.nat} • ${p.goals} Gol</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-emerald-400 shrink-0">${p.value.toFixed(1)} M€</span>
+                    </div>
+                `).join('');
+
+            document.getElementById('club-roster-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeClubRosterModal() {
+            document.getElementById('club-roster-modal').classList.add('hidden');
         }
 
         function renderEuropeCups() {
@@ -2413,8 +2512,10 @@
         // ==================== TAKVİM, 2D CANLI MAÇ & SİMÜLASYON ====================
         function renderMatchdayPanel() {
             const w = gameState.week;
+            const activeClub = getActiveClub();
             const btn = document.getElementById('play-week-btn');
             const liveBtn = document.getElementById('start-2d-match-btn');
+            const nextOppPill = document.getElementById('next-opponent-pill');
             const curDate = getWeekDate(Math.min(w, 34));
             const dateBadge = document.getElementById('calendar-current-date-badge');
             if (dateBadge) dateBadge.textContent = formatTrDate(curDate);
@@ -2427,37 +2528,82 @@
                 targetInput.value = formatIsoDate(nextWeekDate);
             }
 
+            const showWeek = Math.min(w, 34);
+            const matches = gameState.schedule[showWeek - 1] || [];
+            const myNextMatch = matches.find(m => m.home === activeClub.id || m.away === activeClub.id);
+
             if (w > 34) {
+                if (nextOppPill) nextOppPill.textContent = 'Sezon Tamamlandı';
                 document.getElementById('matchday-headline').textContent = `${gameState.season} Sezonu Tamamlandı!`;
                 document.getElementById('matchday-subtext').textContent = 'Lig sıralaması kesinleşti. Yeni sezona geçerek İlk 5 takımı Avrupa Kupaları\'na gönderebilirsin.';
                 if (liveBtn) liveBtn.classList.add('hidden');
                 btn.innerHTML = `<i data-lucide="rotate-cw" class="w-4 h-4"></i><span>Yeni Sezona Geç</span>`;
                 btn.onclick = startNextSeason;
             } else {
+                const hTeam = myNextMatch ? gameState.clubs[myNextMatch.home] : null;
+                const aTeam = myNextMatch ? gameState.clubs[myNextMatch.away] : null;
+                const oppTeam = myNextMatch ? (myNextMatch.home === activeClub.id ? aTeam : hTeam) : null;
+                const venueTag = myNextMatch ? (myNextMatch.home === activeClub.id ? 'İç Saha' : 'Deplasman') : '';
+
+                if (nextOppPill && oppTeam) {
+                    nextOppPill.textContent = `Sıradaki Maç: ${hTeam.name} - ${aTeam.name} (${venueTag})`;
+                }
                 if (liveBtn) liveBtn.classList.remove('hidden');
-                document.getElementById('matchday-headline').textContent = `${w}. Hafta Karşılaşmaları Hazır${w === 28 ? ' (14 Nisan Regen Günü!)' : ''}`;
+                document.getElementById('matchday-headline').textContent = oppTeam
+                    ? `${w}. Hafta: ${hTeam.name} vs ${aTeam.name}${w === 28 ? ' (14 Nisan Regen Günü!)' : ''}`
+                    : `${w}. Hafta Karşılaşmaları Hazır`;
                 document.getElementById('matchday-subtext').textContent = '2D Canlı 90 Dakika maçını başlatabilir, haftayı hızlı simüle edebilir veya takvimden tarih seçip ilerleyebilirsin.';
                 btn.innerHTML = `<i data-lucide="fast-forward" class="w-4 h-4"></i><span>Haftayı Hızlı Simüle Et</span>`;
-                btn.onclick = playCurrentWeek;
+                btn.onclick = () => playCurrentWeek(false, true);
             }
 
-            const showWeek = Math.min(w, 34);
-            const matches = gameState.schedule[showWeek - 1] || [];
+            // 34 Haftalık Takvim & Karşılaşacağımız Rakipler Şeridi
+            const calStrip = document.getElementById('team-season-calendar-strip');
+            if (calStrip) {
+                calStrip.innerHTML = gameState.schedule.map((wkMatches, idx) => {
+                    const wkNum = idx + 1;
+                    const m = wkMatches.find(x => x.home === activeClub.id || x.away === activeClub.id);
+                    if (!m) return '';
+                    const isHome = m.home === activeClub.id;
+                    const opp = gameState.clubs[isHome ? m.away : m.home];
+                    const dStr = formatTrDate(getWeekDate(wkNum)).slice(0, 6);
+                    const isCurrent = wkNum === w;
+                    const played = m.hg !== null;
+                    return `
+                        <div onclick="openClubRosterModal('${opp.id}')" title="${opp.name} kadrosunu incele"
+                             class="cursor-pointer shrink-0 w-36 p-2.5 rounded-xl border transition ${isCurrent ? 'bg-pitch-600/25 border-pitch-500 ring-1 ring-pitch-500' : played ? 'bg-stadium-900/70 border-slate-800 opacity-80' : 'bg-stadium-900 border-slate-800 hover:border-slate-600'}">
+                            <div class="flex items-center justify-between text-[10px] font-bold ${isCurrent ? 'text-pitch-400' : 'text-slate-400'}">
+                                <span>${wkNum}. Hafta • ${dStr}</span>
+                                <span class="px-1.5 rounded ${isHome ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${isHome ? 'E' : 'D'}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-1.5">
+                                <span class="w-5 h-5 rounded flex items-center justify-center text-[9px] font-black shrink-0" style="background:${opp.c1}; color:${opp.c2}">${opp.short}</span>
+                                <span class="text-xs font-extrabold text-white truncate">${opp.name}</span>
+                            </div>
+                            <div class="text-[10px] font-black mt-1 ${played ? 'text-emerald-400' : isCurrent ? 'text-amber-300' : 'text-slate-500'}">
+                                ${played ? `Skor: ${m.hg} - ${m.ag}` : isCurrent ? 'Sıradaki Maç' : 'Bekleniyor'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
             document.getElementById('matchday-results-grid').innerHTML = matches.map(m => {
                 const h = gameState.clubs[m.home];
                 const a = gameState.clubs[m.away];
                 if (!h || !a) return '';
                 const played = m.hg !== null;
+                const isUserMatch = m.home === activeClub.id || m.away === activeClub.id;
                 return `
-                    <div class="bg-stadium-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2 w-2/5">
+                    <div class="bg-stadium-900 border ${isUserMatch ? 'border-amber-500/50' : 'border-slate-800'} rounded-2xl p-3.5 flex items-center justify-between">
+                        <div onclick="openClubRosterModal('${h.id}')" class="flex items-center gap-2 w-2/5 cursor-pointer hover:opacity-80">
                             <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0" style="background:${h.c1}; color:${h.c2}">${h.short}</span>
                             <span class="text-xs font-extrabold text-white truncate">${h.name}</span>
                         </div>
                         <div class="px-3 py-1.5 rounded-xl font-black text-xs ${played ? 'bg-pitch-500/20 text-pitch-500' : 'bg-stadium-950 text-slate-400'}">
                             ${played ? `${m.hg} - ${m.ag}` : 'VS'}
                         </div>
-                        <div class="flex items-center justify-end gap-2 w-2/5">
+                        <div onclick="openClubRosterModal('${a.id}')" class="flex items-center justify-end gap-2 w-2/5 cursor-pointer hover:opacity-80">
                             <span class="text-xs font-extrabold text-white truncate text-right">${a.name}</span>
                             <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0" style="background:${a.c1}; color:${a.c2}">${a.short}</span>
                         </div>
@@ -2480,7 +2626,7 @@
             let simulatedCount = 0;
 
             while (gameState.week <= 34 && getWeekDate(gameState.week).getTime() <= targetTime) {
-                playCurrentWeek(true);
+                playCurrentWeek(true, false);
                 simulatedCount++;
             }
 
@@ -2489,7 +2635,8 @@
             } else {
                 saveRoomToLocal();
                 refreshAllUI();
-                showToast(`Takvim ilerletildi! <strong>${simulatedCount} hafta</strong> maçları otomatik simüle edildi.`, 'success');
+                switchTab('standings');
+                showToast(`Takvim ilerletildi! <strong>${simulatedCount} hafta</strong> simüle edildi, güncel puan tablosuna geçildi.`, 'success');
             }
         }
 
@@ -2611,10 +2758,21 @@
 
             if (live2DState && live2DState.timer) clearInterval(live2DState.timer);
 
+            const otherLiveMatches = matches
+                .filter(m => m !== myMatch && m.hg === null)
+                .map(m => ({
+                    matchRef: m,
+                    homeClub: gameState.clubs[m.home],
+                    awayClub: gameState.clubs[m.away],
+                    hg: 0,
+                    ag: 0
+                }));
+
             live2DState = {
                 matchRef: myMatch,
                 homeClub,
                 awayClub,
+                otherLiveMatches,
                 referee,
                 minute: 0,
                 hg: 0,
@@ -2673,22 +2831,16 @@
 
             outSel.innerHTML = xiPlayers.map(p => `<option value="${p.id}">Çıkan: ${p.name} (${p.pos})</option>`).join('');
             inSel.innerHTML = benchPlayers.map(p => `<option value="${p.id}">Giren: ${p.name} (${p.pos} • ${p.ovr})</option>`).join('');
-        }
 
-        function appendLive2DEvent(min, text, colorClass = 'text-slate-200') {
-            const feed = document.getElementById('l2d-events-feed');
-            if (!feed) return;
-            const row = document.createElement('div');
-            row.className = colorClass;
-            row.innerHTML = `<strong class="text-white">${min}'</strong> ${text}`;
-            feed.prepend(row);
-        }
-
-        function changeLiveTackling(val) {
-            const club = getActiveClub();
-            club.tactics.tackling = val;
-            if (live2DState) {
-                appendLive2DEvent(live2DState.minute, `Taktik değişikliği: Mücadele sertliği <strong>${val}</strong> yapıldı.`, 'text-sky-400');
+            const otherGrid = document.getElementById('l2d-other-matches-grid');
+            if (otherGrid && live2DState.otherLiveMatches) {
+                otherGrid.innerHTML = live2DState.otherLiveMatches.map(om => `
+                    <div class="px-2.5 py-2 rounded-xl bg-stadium-900 border border-slate-800 flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-slate-200 truncate w-1/3">${om.homeClub.short}</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-black">${om.hg} - ${om.ag}</span>
+                        <span class="font-bold text-slate-200 truncate w-1/3 text-right">${om.awayClub.short}</span>
+                    </div>
+                `).join('');
             }
         }
 
@@ -2800,6 +2952,19 @@
 
             if (m === 45) appendLive2DEvent(45, 'İlk yarı sona erdi. Soyunma odasına gidiliyor.', 'text-slate-400 font-bold');
 
+            // Diğer maçların canlı skor güncellemesi
+            if (live2DState.otherLiveMatches) {
+                live2DState.otherLiveMatches.forEach(om => {
+                    const ohPow = getTeamPower(om.homeClub) + 2.0;
+                    const oaPow = getTeamPower(om.awayClub);
+                    const odiff = (ohPow - oaPow) / 10;
+                    const ohChance = Math.max(0.007, Math.min(0.032, 0.015 + odiff * 0.007));
+                    const oaChance = Math.max(0.006, Math.min(0.030, 0.012 - odiff * 0.006));
+                    if (Math.random() < ohChance) om.hg += 1;
+                    else if (Math.random() < oaChance) om.ag += 1;
+                });
+            }
+
             drawLive2DCanvas();
             refreshLive2DControls();
 
@@ -2816,18 +2981,47 @@
             }
         }
 
+        function appendLive2DEvent(minute, htmlText, colorClass = 'text-slate-300') {
+            const feed = document.getElementById('l2d-events-feed');
+            if (!feed) return;
+            const row = document.createElement('div');
+            row.className = colorClass;
+            row.innerHTML = `<span class="font-black text-slate-400 mr-1">${minute}'</span> ${htmlText}`;
+            feed.prepend(row);
+        }
+
+        function changeLiveTackling(val) {
+            const club = getActiveClub();
+            if (club) {
+                club.tactics.tackling = val;
+            }
+            if (live2DState) {
+                appendLive2DEvent(live2DState.minute, `Taktik Değişikliği: Mücadele sertliği <strong>${val}</strong> olarak güncellendi.`, 'text-sky-400');
+            }
+        }
+
         function finalizeLive2DMatch() {
             if (!live2DState) return;
             clearInterval(live2DState.timer);
-            const { matchRef, homeClub, awayClub, hg, ag } = live2DState;
+            const { matchRef, homeClub, awayClub, hg, ag, otherLiveMatches } = live2DState;
             appendLive2DEvent(90, `MAÇ SONUCU: <strong>${homeClub.name} ${hg} - ${ag} ${awayClub.name}</strong>`, 'text-emerald-400 font-black');
 
             const res = simulateSingleMatch(homeClub, awayClub, { hg, ag });
             matchRef.hg = res.hg;
             matchRef.ag = res.ag;
 
+            if (otherLiveMatches) {
+                otherLiveMatches.forEach(om => {
+                    const oRes = simulateSingleMatch(om.homeClub, om.awayClub, { hg: om.hg, ag: om.ag });
+                    om.matchRef.hg = oRes.hg;
+                    om.matchRef.ag = oRes.ag;
+                });
+            }
+
             live2DState = null;
-            playCurrentWeek(false);
+            document.getElementById('live-2d-arena').classList.add('hidden');
+            playCurrentWeek(false, true);
+            showToast(`Maç tamamlandı (<strong>${homeClub.name} ${hg} - ${ag} ${awayClub.name}</strong>)! Güncel puan tablosuna yönlendirildin.`, 'success');
         }
 
         function drawLive2DCanvas() {
@@ -2958,52 +3152,41 @@
 
                 // 5. Satılık listesindeki oyuncuların pazarda satılması
                 club.players = club.players.filter(p => {
-                    if (p.forSale && Math.random() < 0.25) {
+                    if (p.forSale && Math.random() < 0.35) {
                         club.budget = Number((club.budget + p.value).toFixed(2));
                         club.startingXI = club.startingXI.filter(id => id !== p.id);
                         return false;
                     }
                     return true;
                 });
+
                 if (club.startingXI.length < 11) {
                     club.startingXI = computeBestXIIds(club.players, club.tactics.formation);
                 }
 
-                // 6. 28. Hafta (14 Nisan) Türkiye Regen Günü (%9 ihtimalle 80+ OVR)
+                // 6. 14 Nisan Türkiye Regen Günü (28. Hafta)
                 if (weekNum === 28) {
-                    const isWonderkid = Math.random() < 0.09;
-                    const ovr = isWonderkid ? (80 + Math.floor(Math.random() * 4)) : (68 + (club.staff.facility || 1) * 2);
-                    club.players.push({
-                        id: `${club.id}_regen_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-                        name: `Altyapı Yıldızı #${10 + Math.floor(Math.random() * 89)}`,
-                        pos: ['STP', 'MO', 'MOO', 'SLK', 'SNT'][Math.floor(Math.random() * 5)],
-                        ovr,
-                        pot: Math.min(94, ovr + 8),
-                        age: 16,
-                        nat: 'Türkiye',
-                        value: Number((Math.max(1.2, (ovr - 64) * 1.1)).toFixed(1)),
-                        goals: 0,
-                        assists: 0,
-                        injured: null,
-                        suspended: false,
-                        forSale: false,
-                        trainFocus: null,
-                        trainWeeksLeft: 0
-                    });
+                    const facBonus = (club.staff.facility || 1) * 2;
+                    const freshRegen = generateU18AcademySquad(club.id)[0];
+                    freshRegen.age = 15;
+                    freshRegen.ovr = Math.min(72, freshRegen.ovr + Math.floor(facBonus / 2));
+                    freshRegen.pot = Math.min(95, freshRegen.pot + Math.floor(facBonus / 2));
+                    if (club.u18Squad.length >= 10) club.u18Squad.pop();
+                    club.u18Squad.unshift(freshRegen);
                 }
             });
 
-            // 7. Kıta Gözlemcisi Rapor Teslimi
+            // 7. Uluslararası Kıta Gözlemcisi Raporu
             if (gameState.scoutMission && gameState.scoutMission.weeksLeft > 0) {
                 gameState.scoutMission.weeksLeft -= 1;
                 if (gameState.scoutMission.weeksLeft === 0) {
                     gameState.scoutReports = generateScoutDiscoveries(gameState.scoutMission.continent);
-                    gameState.scoutMission = null;
+                    showToast(`Kıta Gözlemcisi <strong>${gameState.scoutMission.continent}</strong> keşfini tamamladı! Transfer sekmesinden raporu incele.`, 'success');
                 }
             }
         }
 
-        function playCurrentWeek(silent = false) {
+        function playCurrentWeek(silent = false, redirectStandings = true) {
             if (gameState.week > 34) return;
             const w = gameState.week;
             const matches = gameState.schedule[w - 1] || [];
@@ -3042,6 +3225,9 @@
             if (!silent) {
                 saveRoomToLocal();
                 refreshAllUI();
+                if (redirectStandings) {
+                    switchTab('standings');
+                }
             }
         }
 
